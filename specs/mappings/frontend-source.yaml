@@ -1,0 +1,10 @@
+# Written by /set-source --frontend
+# Update this file when the frontend source path or branch changes.
+path: ""          # absolute path to the frontend repo root
+branch: "main"
+framework: ""     # e.g. React 18, Vue 3, Angular 17
+language: ""      # e.g. TypeScript, JavaScript
+routing: ""       # e.g. react-router-dom v6
+api_clients: []   # e.g. [axios, @apollo/client]
+key_source_roots: []
+notes: ""

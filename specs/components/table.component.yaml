@@ -1,0 +1,23 @@
+id: COMP_TABLE
+component_name: table
+version: 1.0.0
+status: approved
+description: |
+  Shared table behavior for modules that render records in a classic grid with
+  one header row spanning all records. Covers column display, row selection,
+  sorting, and pagination mechanics shared across all consumers.
+
+shared_rules:
+  - id: TABLE-RL-001
+    statement: Column headers must be visible and non-wrapping by default.
+  - id: TABLE-RL-002
+    statement: Clicking a sortable column header toggles sort ASC → DESC → default.
+  - id: TABLE-RL-003
+    statement: Row selection is single-select unless the module explicitly enables bulk-select.
+  - id: TABLE-RL-004
+    statement: An empty table state must display a "No records found" placeholder, not a blank page.
+
+module_reference_contract:
+  module_must_define:
+    - required_headers list (column names, types, editable/copyable/sortable flags)
+    - non_header_row_controls (row-level icons or checkboxes with behavior descriptions)

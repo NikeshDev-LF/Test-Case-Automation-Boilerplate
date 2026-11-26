@@ -1,0 +1,31 @@
+# Module-wide rules shared by ALL sub-modules in the Sample Module family.
+# Sub-modules map_ref this file and hold only deltas.
+# Do NOT repeat these rules in sub-module specs.
+
+module: Sample Module
+scope: module-wide
+
+business_rules:
+  - id: BR-SM-001
+    statement: All Sample Module pages require the user to hold the SAMPLE_VIEWER role at minimum.
+    priority: High
+  - id: BR-SM-002
+    statement: Write actions (create, update, close) require the SAMPLE_EDITOR role.
+    priority: High
+
+flows:
+  - id: FL-SM-001
+    name: Module access denied
+    preconditions:
+      - User does NOT hold SAMPLE_VIEWER or higher
+    steps:
+      - Attempt to navigate to any Sample Module page
+    expected:
+      - Access denied / redirect to unauthorized page
+
+negative_scenarios:
+  - id: NG-SM-001
+    condition: User with SAMPLE_VIEWER role attempts a write action
+    expected:
+      - Action button hidden or disabled
+      - No data mutation occurs

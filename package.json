@@ -1,0 +1,17 @@
+{
+  "name": "test-case-automation-boilerplate",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate-specs.js",
+    "validate:verbose": "node scripts/validate-specs.js --verbose",
+    "validate:all": "node scripts/validate-specs.js"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "glob": "^11.0.0",
+    "js-yaml": "^4.1.0"
+  }
+}

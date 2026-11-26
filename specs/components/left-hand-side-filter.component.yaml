@@ -1,0 +1,32 @@
+id: COMP_LHS_FILTER
+component_name: left-hand-side-filter
+version: 1.0.0
+status: approved
+description: |
+  Shared left-hand-side filter panel behavior. Supports multi-select dropdowns,
+  binary toggles, keyword search, date ranges, and numeric range sliders.
+  All consumers inherit these interaction mechanics.
+
+shared_rules:
+  - id: LHS-RL-001
+    statement: Selecting a filter value immediately narrows the table without a manual "Apply" step.
+  - id: LHS-RL-002
+    statement: A "Clear All" control resets every active filter to its default state.
+  - id: LHS-RL-003
+    statement: Active filter chips appear above the table when at least one filter is applied.
+  - id: LHS-RL-004
+    statement: Filter state persists across row selections within the same session.
+
+supported_variants:
+  - multi-select-dropdown
+  - single-select-dropdown
+  - binary-toggle
+  - keyword-search
+  - date-range
+  - numeric-range-slider
+  - time-range
+
+module_reference_contract:
+  module_must_define:
+    - supported_filters list (name, variant, maps_to field)
+    - module_exceptions (any deviation from the shared mechanics above)

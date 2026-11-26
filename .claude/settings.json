@@ -1,0 +1,85 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__atlassian__getJiraIssue",
+      "mcp__atlassian__getAccessibleAtlassianResources",
+      "mcp__atlassian__atlassianUserInfo",
+      "mcp__atlassian__getJiraProjectIssueTypesMetadata",
+      "mcp__atlassian__getJiraIssueTypeMetaWithFields",
+      "mcp__atlassian__getTransitionsForJiraIssue",
+      "mcp__atlassian__getJiraIssueRemoteIssueLinks",
+      "mcp__atlassian__getIssueLinkTypes",
+      "mcp__atlassian__lookupJiraAccountId",
+      "mcp__atlassian__searchJiraIssuesUsingJql",
+      "mcp__atlassian__search",
+      "mcp__atlassian__getConfluencePage",
+      "mcp__atlassian__getConfluenceSpaces",
+      "mcp__atlassian__getPagesInConfluenceSpace",
+      "mcp__atlassian__getConfluencePageDescendants",
+      "mcp__atlassian__getConfluencePageFooterComments",
+      "mcp__atlassian__getConfluencePageInlineComments",
+      "mcp__atlassian__getConfluenceCommentChildren",
+      "mcp__atlassian__getContentFormatGuide",
+      "mcp__atlassian__searchConfluenceUsingCql",
+      "mcp__atlassian__fetch",
+      "mcp__atlassian__getVisibleJiraProjects",
+      "Bash(node scripts/validate-specs.js*)",
+      "Bash(node .claude/hooks/post-spec-audit.js*)",
+      "Bash(npm run validate*)",
+      "Read(specs/**)",
+      "Write(test_cases/**)",
+      "Write(specs/**)"
+    ],
+    "deny": []
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/guard-protected-paths.js",
+            "timeout": 10,
+            "statusMessage": "Checking path protection..."
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/guard-protected-paths.js",
+            "timeout": 10,
+            "statusMessage": "Checking path protection..."
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/post-spec-audit.js",
+            "timeout": 90,
+            "statusMessage": "Auditing spec (schema, duplicates, inheritance, groups)..."
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/post-spec-audit.js",
+            "timeout": 90,
+            "statusMessage": "Auditing spec (schema, duplicates, inheritance, groups)..."
+          }
+        ]
+      }
+    ]
+  }
+}

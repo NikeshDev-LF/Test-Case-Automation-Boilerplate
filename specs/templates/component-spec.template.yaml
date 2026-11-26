@@ -1,0 +1,20 @@
+id: COMP_EXAMPLE                   # required — must start with COMP_
+component_name: example-component  # kebab-case, matches depends_on_components entries
+version: 1.0.0
+status: draft                      # draft | review | approved
+description: |
+  One or two sentences on what shared behavior this component encapsulates.
+
+# Rules that apply to EVERY module that inherits this component.
+# Modules should NOT restate these — they inherit them automatically.
+shared_rules:
+  - id: COMP-RL-001
+    statement: Shared rule that all consumers inherit.
+
+# What each consuming module must declare in its own spec.
+module_reference_contract:
+  module_must_define:
+    - Description of what the inheriting module spec is responsible for declaring.
+
+# Any known exceptions or opt-out patterns.
+exceptions: []

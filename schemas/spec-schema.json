@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/spec-schema.json",
+  "title": "Module Sub-Module Spec",
+  "description": "JSON Schema for specs/modules/**/*.yaml files (excludes common/* and component specs).",
+  "type": "object",
+  "required": ["id", "module", "sub_module", "owner", "version", "status", "purpose"],
+  "additionalProperties": true,
+
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^SUB_[A-Z0-9_]+$",
+      "description": "Unique spec identifier. Must start with SUB_."
+    },
+    "module":     { "type": "string", "minLength": 1 },
+    "sub_module": { "type": "string", "minLength": 1 },
+    "owner":      { "type": "string", "minLength": 1 },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "status": { "enum": ["draft", "review", "approved"] },
+    "purpose": { "type": "string", "minLength": 1 },
+
+    "data_population_rules": {
+      "type": "object",
+      "additionalProperties": true
+    },
+
+    "component_inheritance": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["inherit_from"],
+        "properties": {
+          "inherit_from": {
+            "type": "string",
+            "pattern": "^specs/components/.*\\.component\\.yaml$"
+          },
+          "module_defines": {
+            "type": "array",
+            "items": {}
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+
+    "business_rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "statement"],
+        "properties": {
+          "id":        { "type": "string", "pattern": "^BR-" },
+          "statement": { "type": "string", "minLength": 1 },
+          "priority":  { "enum": ["High", "Medium", "Low"] }
+        }
+      }
+    },
+
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "type"],
+        "properties": {
+          "name":                 { "type": "string" },
+          "type":                 { "enum": ["text", "number", "date", "boolean", "select", "multi-select", "textarea"] },
+          "required":             { "type": "boolean" },
+          "display_only":         { "type": "boolean" },
+          "editable":             { "type": "boolean" },
+          "variant":              { "enum": ["strict-date", "date-range", "month-year"] },
+          "temporal_constraint":  { "enum": ["past-only", "future-only", "any"] }
+        },
+        "if": {
+          "properties": { "type": { "const": "date" }, "display_only": { "const": false } },
+          "required": ["type"]
+        }
+      }
+    },
+
+    "flows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "steps", "expected"],
+        "properties": {
+          "id":            { "type": "string", "pattern": "^FL-" },
+          "name":          { "type": "string" },
+          "preconditions": { "type": "array", "items": { "type": "string" } },
+          "steps":         { "type": "array", "items": { "type": "string" } },
+          "expected":      { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+
+    "negative_scenarios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "condition", "expected"],
+        "properties": {
+          "id":        { "type": "string", "pattern": "^NG-" },
+          "condition": { "type": "string" },
+          "expected":  { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+
+    "edge_scenarios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "condition", "expected"],
+        "properties": {
+          "id":        { "type": "string", "pattern": "^ED-" },
+          "condition": { "type": "string" },
+          "expected":  { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+
+    "test_scenario_groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["prefix", "covers"],
+        "properties": {
+          "prefix":  { "type": "string" },
+          "covers":  { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+
+    "depends_on_components": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

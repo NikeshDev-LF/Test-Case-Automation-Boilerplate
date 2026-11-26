@@ -1,0 +1,10 @@
+# Written by /set-source --backend
+# Update this file when the backend source path or branch changes.
+path: ""          # absolute path to the backend repo root
+branch: "main"
+framework: ""     # e.g. Node.js/Express, Django, Spring Boot
+language: ""      # e.g. TypeScript, Python, Java
+api_style: ""     # e.g. REST, GraphQL, gRPC
+validation: ""    # e.g. class-validator, Bean Validation, Pydantic
+key_source_roots: []
+notes: ""

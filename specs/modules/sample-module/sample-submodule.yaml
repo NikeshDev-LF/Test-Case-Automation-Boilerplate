@@ -1,0 +1,176 @@
+id: SUB_SAMPLE_DASHBOARD
+module: Sample Module
+sub_module: Dashboard
+owner: QA
+version: 1.0.0
+status: draft
+
+purpose: |
+  Displays active records for the Sample Module. Users can review record
+  details, apply filters, and perform status updates from this dashboard.
+
+data_population_rules:
+  source_systems:
+    - name: sample_db.records_view
+      role: Primary data source for record list
+  eligibility_rules:
+    - Records with status Active or Pending populate the queue.
+    - Closed records are excluded from the default view.
+  lifecycle_rules:
+    - Records remain visible for 90 days after reaching Closed status.
+
+component_inheritance:
+  table:
+    inherit_from: specs/components/table.component.yaml
+    module_defines:
+      - Required columns specific to this module
+  left-hand-side-filter:
+    inherit_from: specs/components/left-hand-side-filter.component.yaml
+    module_defines:
+      - Status filter uses module-specific status taxonomy
+  date-field:
+    inherit_from: specs/components/date-field.component.yaml
+    module_defines:
+      - Created Date filter — temporal_constraint: past-only
+
+business_rules:
+  - id: BR-001
+    statement: Only records with status Active or Pending display in the default queue.
+    priority: High
+  - id: BR-002
+    statement: The Status field is required before a record can be submitted.
+    priority: High
+  - id: BR-003
+    statement: Created Date filter accepts only past or present dates.
+    priority: Medium
+
+table_column_contract:
+  required_headers:
+    - name: Record ID
+      type: text
+      editable: false
+      copyable: true
+      sortable: true
+    - name: Status
+      type: text
+      editable: false
+      copyable: false
+      sortable: true
+    - name: Created Date
+      type: date
+      display_only: true
+      editable: false
+      sortable: true
+    - name: Assigned To
+      type: text
+      editable: false
+      copyable: true
+      sortable: false
+  non_header_row_controls:
+    - name: Row Selection
+      behavior: Selects the record and loads its detail in the right-hand panel.
+
+filter_inventory:
+  supported_filters:
+    - name: Status
+      variant: multi-select-dropdown
+      maps_to: status
+    - name: Created Date
+      variant: date-range
+      maps_to: created_at
+    - name: Assigned To
+      variant: multi-select-dropdown
+      maps_to: assigned_to_id
+  module_exceptions:
+    - Closed status is excluded from the Status filter options in the default view.
+
+fields:
+  - name: Status
+    type: text
+    required: true
+    validation:
+      allowed_values: [Active, Pending, Closed]
+  - name: Notes
+    type: text
+    required: false
+    validation:
+      max_length: 2000
+  - name: Created Date
+    type: date
+    display_only: true
+    editable: false
+  - name: Due Date
+    type: date
+    required: false
+    variant: strict-date
+    temporal_constraint: future-only
+
+flows:
+  - id: FL-001
+    name: View and filter the dashboard
+    preconditions:
+      - User has read access to Sample Module
+    steps:
+      - Navigate to Sample Module > Dashboard
+      - Apply Status filter set to Active
+      - Observe the filtered record list
+    expected:
+      - Only Active records display
+      - Record count updates to reflect the filter
+
+  - id: FL-002
+    name: Update record status
+    preconditions:
+      - User has write access to Sample Module
+      - At least one Active record exists
+    steps:
+      - Select a record from the list
+      - Change Status to Pending
+      - Save
+    expected:
+      - Status updates successfully
+      - Success message displayed
+      - Record remains in queue (Pending is still eligible)
+
+negative_scenarios:
+  - id: NG-001
+    condition: Status field cleared before submission
+    expected:
+      - Submission blocked
+      - Status is required — validation message shown
+
+  - id: NG-002
+    condition: Due Date set to a past date
+    expected:
+      - Validation error — Due Date must be a future date
+
+  - id: NG-003
+    condition: Notes field exceeds 2000 characters
+    expected:
+      - Input rejected or truncated; error message displayed
+
+edge_scenarios:
+  - id: ED-001
+    condition: Due Date set to tomorrow (minimum valid future date)
+    expected:
+      - Accepted without error
+
+  - id: ED-002
+    condition: Notes field at exactly 2000 characters
+    expected:
+      - Accepted without error
+
+test_scenario_groups:
+  - prefix: "Status Filter"
+    covers: [BR-001, FL-001, NG-001]
+  - prefix: "Record Status Update"
+    covers: [BR-002, FL-002]
+  - prefix: "Due Date Validation"
+    covers: [BR-003, NG-002, ED-001]
+  - prefix: "Notes Field"
+    covers: [NG-003, ED-002]
+
+depends_on_components:
+  - table
+  - left-hand-side-filter
+  - date-field

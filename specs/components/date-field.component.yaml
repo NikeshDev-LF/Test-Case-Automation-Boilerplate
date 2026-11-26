@@ -1,0 +1,25 @@
+id: COMP_DATE_FIELD
+component_name: date-field
+version: 1.0.0
+status: approved
+description: |
+  Shared date input and display behavior. Covers interactive date entry fields
+  (with temporal constraints) and display-only date columns (no constraint needed).
+
+shared_rules:
+  - id: DATE-RL-001
+    statement: Every interactive date field must declare a temporal_constraint (past-only | future-only | any).
+  - id: DATE-RL-002
+    statement: past-only fields reject dates after today; today itself is accepted.
+  - id: DATE-RL-003
+    statement: future-only fields reject today and all prior dates; tomorrow is the minimum valid value.
+  - id: DATE-RL-004
+    statement: Display-only date columns must be marked display_only: true; no temporal_constraint is required.
+  - id: DATE-RL-005
+    statement: Invalid date strings (e.g. 13/32/2024) must show a format error, not a temporal error.
+
+module_reference_contract:
+  module_must_define:
+    - temporal_constraint on every interactive date field in fields[]
+    - variant (strict-date | date-range | month-year) on every interactive date field
+    - display_only: true on every render-only date column

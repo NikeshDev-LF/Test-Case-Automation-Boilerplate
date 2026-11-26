@@ -1,0 +1,145 @@
+id: SUB_EXAMPLE                    # required — must start with SUB_
+module: ModuleName                 # required
+sub_module: SubModuleName          # required
+owner: QA                          # required
+version: 1.0.0                     # required — semver
+status: draft                      # draft | review | approved
+purpose: |
+  Describe the business purpose of this sub-module in 2-3 lines.
+  Focus on WHY the workflow exists and what outcome it supports.
+
+# --- Data Population (omit block if not applicable) ---
+data_population_rules:
+  source_systems:
+    - name: example-system
+      role: Primary data source
+  eligibility_rules:
+    - Condition under which a record populates in this module's queue.
+  lifecycle_rules:
+    - What happens when a record reaches a terminal/closed state.
+  # pass_through_fields:
+  #   - fields: [Field A, Field B]
+  #     source_of_truth: Other Dashboard Name
+  #     behavior: Read-only here; edits happen only on the owning dashboard.
+
+# --- Component Inheritance ---
+# Keep in sync with depends_on_components at the bottom.
+component_inheritance:
+  table:
+    inherit_from: specs/components/table.component.yaml
+    module_defines:
+      - module-specific column exceptions or additions
+  left-hand-side-filter:
+    inherit_from: specs/components/left-hand-side-filter.component.yaml
+    module_defines:
+      - module-specific filter values or exceptions
+  date-field:
+    inherit_from: specs/components/date-field.component.yaml
+    module_defines:
+      - temporal_constraint on each interactive date field
+
+# --- Business Rules ---
+business_rules:
+  - id: BR-001
+    statement: Example business rule.
+    priority: High   # High | Medium | Low
+  - id: BR-002
+    statement: Another business rule.
+    priority: Medium
+
+# --- Table Column Contract (use with table.component.yaml) ---
+table_column_contract:
+  required_headers:
+    - name: Example Column
+      type: text
+      editable: false
+      copyable: true
+      sortable: true
+  non_header_row_controls:
+    - name: Row Selection
+      behavior: Enables bulk actions and right-hand-side context for the selected record.
+
+# --- Filter Inventory (use with left-hand-side-filter.component.yaml) ---
+filter_inventory:
+  supported_filters:
+    - name: Status
+      variant: multi-select-dropdown
+      maps_to: status field
+    - name: Date Range
+      variant: date-range
+      maps_to: created_at field
+  module_exceptions:
+    - Any deviation from the shared filter component's default behavior.
+
+# --- Fields ---
+fields:
+  - name: Example Text Field
+    type: text
+    required: true
+    validation:
+      format: Any
+      min_length: 1
+      max_length: 255
+  - name: Example Date Field
+    type: date
+    required: true
+    variant: strict-date          # strict-date | date-range | month-year
+    temporal_constraint: past-only  # past-only | future-only | any — NEVER leave absent
+  - name: Example Display Column
+    type: date
+    display_only: true
+    editable: false
+
+# --- Flows (happy paths) ---
+flows:
+  - id: FL-001
+    name: Happy path submit
+    preconditions:
+      - User has the required role and access to this module
+    steps:
+      - Navigate to the sub-module page
+      - Enter valid values in all required fields
+      - Submit the form
+    expected:
+      - Save succeeds
+      - Success confirmation displayed
+      - Record appears in the list
+
+# --- Negative Scenarios ---
+negative_scenarios:
+  - id: NG-001
+    condition: Required field left empty
+    expected:
+      - Submission blocked
+      - Inline validation message displayed
+  - id: NG-002
+    condition: Field value exceeds max length
+    expected:
+      - Input truncated or error shown
+
+# --- Edge Scenarios ---
+edge_scenarios:
+  - id: ED-001
+    condition: Maximum boundary value submitted
+    expected:
+      - Value accepted; no error
+  - id: ED-002
+    condition: Date field set to today (boundary for past-only)
+    expected:
+      - Accepted (today is a valid past-or-present date)
+
+# --- Test Scenario Groups ---
+# Controls which CSV file each generated test case exports to.
+# Omit until a real ticket run defines the groups needed.
+# test_scenario_groups:
+#   - prefix: "Status Filter"
+#     covers: [BR-001, FL-001, NG-001]
+#   - prefix: "Date Field Validation"
+#     covers: [BR-002, NG-002, ED-002]
+
+# --- Component Dependencies ---
+# Must match keys in component_inheritance above.
+depends_on_components:
+  - table
+  - left-hand-side-filter
+  - date-field
